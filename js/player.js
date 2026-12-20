@@ -57,12 +57,14 @@ export class Player {
   }
 
   normalizeKey(event) {
-    if (event.code === "KeyW" || event.code === "ArrowUp") return "move-forward";
-    if (event.code === "KeyS" || event.code === "ArrowDown") return "move-backward";
-    if (event.code === "KeyA" || event.code === "ArrowLeft") return "move-left";
-    if (event.code === "KeyD" || event.code === "ArrowRight") return "move-right";
-    if (event.code === "Space") return "jump";
-    return event.key.toLowerCase();
+    const code = event.code || "";
+    const key = (event.key || "").toLowerCase();
+    if (code === "KeyW" || key === "w" || code === "ArrowUp" || key === "arrowup") return "move-forward";
+    if (code === "KeyS" || key === "s" || code === "ArrowDown" || key === "arrowdown") return "move-backward";
+    if (code === "KeyA" || key === "a" || code === "ArrowLeft" || key === "arrowleft") return "move-left";
+    if (code === "KeyD" || key === "d" || code === "ArrowRight" || key === "arrowright") return "move-right";
+    if (code === "Space" || key === " ") return "jump";
+    return key;
   }
 
   hasAbility(name, now) {
@@ -76,10 +78,18 @@ export class Player {
     const sideways =
       Number(this.keys.has("move-right") || this.keys.has("d") || this.keys.has("arrowright")) -
       Number(this.keys.has("move-left") || this.keys.has("a") || this.keys.has("arrowleft"));
-    const movement = new THREE.Vector3(
-      Math.sin(cameraYaw) * forward + Math.cos(cameraYaw) * sideways,
+    const forwardDirection = new THREE.Vector3(
+      -Math.sin(cameraYaw),
       0,
-      -Math.cos(cameraYaw) * forward + Math.sin(cameraYaw) * sideways
+      -Math.cos(cameraYaw)
+    );
+    const rightDirection = new THREE.Vector3(
+      Math.cos(cameraYaw),
+      0,
+      -Math.sin(cameraYaw)
+    );
+    const movement = forwardDirection.multiplyScalar(forward).add(
+      rightDirection.multiplyScalar(sideways)
     );
 
     if (movement.lengthSq() > 0) {

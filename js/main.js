@@ -156,6 +156,19 @@ window.addEventListener("resize", () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+window.addEventListener("blur", () => {
+  player.keys.clear();
+  player.jumpRequested = false;
+  player.jumpBuffer = 0;
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    player.keys.clear();
+    player.jumpRequested = false;
+  }
+});
+
 function updateCamera(delta) {
   const distance = 7.3;
   const horizontal = Math.cos(pitch) * distance;
