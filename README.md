@@ -27,4 +27,4 @@ Ein browserbasiertes 3D-Only-Up-Spiel mit Three.js. Es benötigt keine Installat
 4. Wähle den Branch `main` und den Ordner `/(root)`, dann **Save**.
 5. Öffne nach dem Deployment die angezeigte Pages-Adresse.
 
-Das Spiel ist eine spielbare Grundlage mit 75 Plattformen über fünf Bereiche. Die tatsächliche Spieldauer hängt vom Spieltempo ab; eine Laufzeit von exakt 60 Minuten ist noch nicht abgestimmt.
+Die Spielwelt enthält 150 prozedural erzeugte Plattformen über fünf Bereiche, optionale kletterbare Dschungelbäume, Wasserfälle, bewegliche und einstürzende Plattformen, Lava, Feuerbälle, Münzen, Checkpoints und Shops. Landschaft und Charakter bestehen aus Three.js-Grundformen; es werden keine externen 3D-Modelle oder kostenpflichtigen Assets geladen. Die Spieldauer hängt vom Spieltempo ab und ist nicht auf exakt 60 Minuten festgelegt.

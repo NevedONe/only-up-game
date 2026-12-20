@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import { createWorld, DIMENSIONS, dimensionForHeight } from "./world.js";
+import { createWorld, MAX_HEIGHT, dimensionForHeight } from "./world.js";
 import { Player } from "./player.js";
 import { Coins } from "./coins.js";
 import { Checkpoints } from "./checkpoints.js";
@@ -58,6 +58,7 @@ if (state.checkpoint?.position) {
 const coins = new Coins(world.scene, world.route, state, (position) => {
   ui.notify("+1 Münze");
   toastCoin = { position: position.clone(), started: elapsed };
+  saveGame(state);
 });
 const shop = new Shop(state, player, (text) => {
   shopState.message = text;
@@ -183,7 +184,14 @@ function updateCamera(delta) {
 
 function checkHazards() {
   const center = player.position.clone().add(new THREE.Vector3(0, 0.9, 0));
-  return world.hazards.some((hazard) => center.distanceTo(hazard.mesh.position) < 0.85);
+  return world.hazards.some((hazard) => {
+    if (hazard.type === "lava") {
+      const horizontalDistance = Math.hypot(center.x - hazard.center.x, center.z - hazard.center.z);
+      return horizontalDistance < hazard.radius && center.y < hazard.center.y + 1.1 &&
+        center.y > hazard.center.y - 1.5;
+    }
+    return center.distanceTo(hazard.mesh.position) < 0.85;
+  });
 }
 
 function respawn(reason) {
@@ -218,7 +226,7 @@ function update(time) {
   if (running) {
     elapsed += delta;
     world.update(delta, elapsed);
-    player.update(delta, yaw, world.platforms, elapsed);
+    player.update(delta, yaw, world.platforms, elapsed, world.climbables);
 
     if (player.position.y < (state.checkpoint?.position?.[1] ?? 0) - 12) {
       respawn("Sturz! Du bist beim letzten Checkpoint.");
@@ -247,7 +255,7 @@ function update(time) {
     const ability = updateAbilityHud();
     ui.update({
       height,
-      progress: (height / (DIMENSIONS.length * 32.25)) * 100,
+      progress: (height / MAX_HEIGHT) * 100,
       coins: state.coins,
       dimension: dimension.name,
       ability: ability.name,

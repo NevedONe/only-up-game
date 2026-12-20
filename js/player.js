@@ -11,27 +11,74 @@ export class Player {
     this.radius = 0.34;
     this.height = 1.75;
     this.baseSpeed = 6.2;
-    this.baseJump = 9.5;
+    this.baseJump = 10.3;
     this.doubleJumpUsed = false;
     this.abilities = {};
     this.platformUnderfoot = null;
     this.coyoteTime = 0;
     this.jumpBuffer = 0;
+    this.isClimbing = false;
+    this.limbs = {};
 
     this.mesh = new THREE.Group();
-    const body = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.32, 0.8, 4, 8),
-      new THREE.MeshStandardMaterial({ color: "#4b5d82", roughness: 0.42, metalness: 0.18 })
-    );
-    body.position.y = 0.68;
-    body.castShadow = true;
+    const outfit = new THREE.MeshStandardMaterial({ color: "#385f9b", roughness: 0.48 });
+    const pants = new THREE.MeshStandardMaterial({ color: "#27344f", roughness: 0.72 });
+    const skin = new THREE.MeshStandardMaterial({ color: "#d99b70", roughness: 0.75 });
+    const boots = new THREE.MeshStandardMaterial({ color: "#222334", roughness: 0.8 });
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.56, 4, 8), outfit);
+    torso.position.y = 0.91;
+    torso.castShadow = true;
+    this.mesh.add(torso);
+
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 16, 12),
-      new THREE.MeshStandardMaterial({ color: "#f0c58f" })
+      new THREE.SphereGeometry(0.24, 20, 16),
+      skin
     );
-    head.position.y = 1.48;
+    head.position.set(0, 1.55, 0);
     head.castShadow = true;
-    this.mesh.add(body, head);
+    this.mesh.add(head);
+
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.245, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.48),
+      new THREE.MeshStandardMaterial({ color: "#25212a", roughness: 0.92 })
+    );
+    hair.position.set(0, 1.62, -0.015);
+    this.mesh.add(hair);
+
+    const backpack = new THREE.Mesh(
+      new THREE.BoxGeometry(0.4, 0.48, 0.2),
+      new THREE.MeshStandardMaterial({ color: "#bd8a46", roughness: 0.8 })
+    );
+    backpack.position.set(0, 0.99, -0.3);
+    this.mesh.add(backpack);
+
+    const limbGeometry = new THREE.CapsuleGeometry(0.105, 0.48, 3, 7);
+    for (const [side, sign] of [["left", -1], ["right", 1]]) {
+      const arm = new THREE.Group();
+      arm.position.set(sign * 0.37, 1.2, 0);
+      const armMesh = new THREE.Mesh(limbGeometry, outfit);
+      armMesh.position.y = -0.28;
+      armMesh.castShadow = true;
+      arm.add(armMesh);
+      this.mesh.add(arm);
+      this.limbs[`${side}Arm`] = arm;
+
+      const leg = new THREE.Group();
+      leg.position.set(sign * 0.16, 0.63, 0);
+      const legMesh = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.13, 0.45, 3, 7),
+        pants
+      );
+      legMesh.position.y = -0.29;
+      legMesh.castShadow = true;
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.34), boots);
+      boot.position.set(0, -0.33, 0.045);
+      legMesh.add(boot);
+      leg.add(legMesh);
+      this.mesh.add(leg);
+      this.limbs[`${side}Leg`] = leg;
+    }
+
     this.mesh.position.copy(this.position);
     this.scene.add(this.mesh);
 
@@ -71,7 +118,13 @@ export class Player {
     return (this.abilities[name] ?? 0) > now;
   }
 
-  update(delta, cameraYaw, platforms, now) {
+  update(delta, cameraYaw, platforms, now, climbables = []) {
+    if (this.onGround && this.platformUnderfoot) {
+      this.position.x += this.platformUnderfoot.deltaX ?? 0;
+      this.position.y += this.platformUnderfoot.deltaY ?? 0;
+      this.position.z += this.platformUnderfoot.deltaZ ?? 0;
+    }
+
     const forward =
       Number(this.keys.has("move-forward") || this.keys.has("w") || this.keys.has("arrowup")) -
       Number(this.keys.has("move-backward") || this.keys.has("s") || this.keys.has("arrowdown"));
@@ -88,16 +141,51 @@ export class Player {
       0,
       -Math.sin(cameraYaw)
     );
-    const movement = forwardDirection.multiplyScalar(forward).add(
-      rightDirection.multiplyScalar(sideways)
+    const movement = forwardDirection.clone().multiplyScalar(forward).add(
+      rightDirection.clone().multiplyScalar(sideways)
     );
+    const climbable = climbables.find((tree) => {
+      const distance = Math.hypot(this.position.x - tree.x, this.position.z - tree.z);
+      return distance <= tree.radius &&
+        this.position.y >= tree.bottom - 0.4 &&
+        this.position.y <= tree.top + 0.25;
+    });
+    this.isClimbing = Boolean(climbable && forward > 0 && !this.jumpRequested);
 
     if (movement.lengthSq() > 0) {
       const speed = this.baseSpeed * (this.hasAbility("sprint", now) ? 1.75 : 1);
-      movement.normalize().multiplyScalar(speed * delta);
-      this.position.x += movement.x;
-      this.position.z += movement.z;
-      this.mesh.rotation.y = Math.atan2(movement.x, movement.z);
+      if (this.isClimbing) {
+        const lateral = rightDirection.multiplyScalar(sideways * speed * delta);
+        this.position.x += lateral.x;
+        this.position.z += lateral.z;
+        const dx = this.position.x - climbable.x;
+        const dz = this.position.z - climbable.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance > climbable.radius * 0.85) {
+          this.position.x = climbable.x + (dx / distance) * climbable.radius * 0.85;
+          this.position.z = climbable.z + (dz / distance) * climbable.radius * 0.85;
+        }
+      } else {
+        movement.normalize().multiplyScalar(speed * delta);
+        this.position.x += movement.x;
+        this.position.z += movement.z;
+      }
+      if (movement.lengthSq() > 0) this.mesh.rotation.y = Math.atan2(movement.x, movement.z);
+    }
+
+    if (this.isClimbing && climbable) {
+      this.velocity.y = 0;
+      this.onGround = false;
+      this.platformUnderfoot = null;
+      this.position.y = Math.min(climbable.top, this.position.y + 3.7 * delta);
+      if (this.position.y >= climbable.top - 0.05) {
+        this.position.y = climbable.top;
+        this.isClimbing = false;
+        this.onGround = true;
+      }
+      this.animateLimbs(now, true);
+      this.mesh.position.copy(this.position);
+      return;
     }
 
     if (this.onGround) {
@@ -146,7 +234,16 @@ export class Player {
       }
     }
 
+    this.animateLimbs(now, movement.lengthSq() > 0);
     this.mesh.position.copy(this.position);
+  }
+
+  animateLimbs(time, moving) {
+    const swing = moving ? Math.sin(time * 10) * (this.isClimbing ? 0.8 : 0.55) : 0;
+    this.limbs.leftArm.rotation.x = swing + (this.isClimbing ? -0.55 : 0);
+    this.limbs.rightArm.rotation.x = -swing + (this.isClimbing ? -0.55 : 0);
+    this.limbs.leftLeg.rotation.x = -swing;
+    this.limbs.rightLeg.rotation.x = swing;
   }
 
   setPosition(position) {
@@ -154,6 +251,7 @@ export class Player {
     this.velocity.set(0, 0, 0);
     this.onGround = false;
     this.doubleJumpUsed = false;
+    this.isClimbing = false;
     this.mesh.position.copy(this.position);
   }
 }

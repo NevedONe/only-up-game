@@ -4,6 +4,7 @@ const defaultSave = () => ({
   bestHeight: 0,
   highestDimension: 0,
   coins: 0,
+  collectedCoins: [],
   achievements: [],
   checkpoint: null,
   volume: 60,

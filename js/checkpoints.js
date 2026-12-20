@@ -32,7 +32,20 @@ export class Checkpoints {
 
     const saved = state.checkpoint;
     const savedIndex = saved ? this.items.findIndex((item) => item.name === saved.name) : -1;
-    if (savedIndex >= 0) this.activeIndex = savedIndex;
+    if (savedIndex >= 0) {
+      this.activeIndex = savedIndex;
+      const checkpoint = this.items[savedIndex];
+      const validPosition = Array.isArray(saved.position) && saved.position.length === 3;
+      const savedPosition = validPosition ? new THREE.Vector3(...saved.position) : null;
+      if (!savedPosition || savedPosition.distanceTo(checkpoint.position) > 3) {
+        this.state.checkpoint = {
+          name: checkpoint.name,
+          position: checkpoint.position.toArray(),
+          dimension: checkpoint.dimension
+        };
+        saveGame(this.state);
+      }
+    }
     else {
       this.state.checkpoint = {
         name: "Start",
