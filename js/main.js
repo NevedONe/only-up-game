@@ -133,14 +133,12 @@ document.addEventListener("mousemove", (event) => {
 });
 
 document.addEventListener("pointerlockchange", () => {
-  if (running && !document.pointerLockElement && !shopOpen) {
-    running = false;
-    ui.showMenu("Pausiert", "Drücke auf Weiterspielen, um fortzufahren.", "Weiterspielen");
-  }
+  // Pointer Lock ist nur für die Maus wichtig. Das Spiel bleibt auch ohne
+  // explizites Lock laufen, damit Tastatursteuerung in allen Browsern funktioniert.
 });
 
 window.addEventListener("keydown", (event) => {
-  if (event.key.toLowerCase() === "e" && running) {
+  if (event.code === "KeyE" && running) {
     const nearby = world.shops.find((item) => {
       const shopPosition = item.position.clone();
       shopPosition.y += 0.8;

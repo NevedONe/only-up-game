@@ -15,6 +15,8 @@ export class Player {
     this.doubleJumpUsed = false;
     this.abilities = {};
     this.platformUnderfoot = null;
+    this.coyoteTime = 0;
+    this.jumpBuffer = 0;
 
     this.mesh = new THREE.Group();
     const body = new THREE.Mesh(
@@ -34,18 +36,33 @@ export class Player {
     this.scene.add(this.mesh);
 
     window.addEventListener("keydown", (event) => {
-      const key = event.key.toLowerCase();
-      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+      const key = this.normalizeKey(event);
+      if (["move-forward", "move-backward", "move-left", "move-right", "jump"].includes(key)) {
         event.preventDefault();
       }
-      if (key === " " && !this.keys.has(key)) this.jumpRequested = true;
+      if (key === "jump") {
+        this.jumpBuffer = 0.14;
+        this.jumpRequested = true;
+      }
       this.keys.add(key);
     });
-    window.addEventListener("keyup", (event) => this.keys.delete(event.key.toLowerCase()));
+    window.addEventListener("keyup", (event) => {
+      this.keys.delete(this.normalizeKey(event));
+    });
     window.addEventListener("blur", () => {
       this.keys.clear();
       this.jumpRequested = false;
+      this.jumpBuffer = 0;
     });
+  }
+
+  normalizeKey(event) {
+    if (event.code === "KeyW" || event.code === "ArrowUp") return "move-forward";
+    if (event.code === "KeyS" || event.code === "ArrowDown") return "move-backward";
+    if (event.code === "KeyA" || event.code === "ArrowLeft") return "move-left";
+    if (event.code === "KeyD" || event.code === "ArrowRight") return "move-right";
+    if (event.code === "Space") return "jump";
+    return event.key.toLowerCase();
   }
 
   hasAbility(name, now) {
@@ -54,11 +71,11 @@ export class Player {
 
   update(delta, cameraYaw, platforms, now) {
     const forward =
-      Number(this.keys.has("w") || this.keys.has("arrowup")) -
-      Number(this.keys.has("s") || this.keys.has("arrowdown"));
+      Number(this.keys.has("move-forward") || this.keys.has("w") || this.keys.has("arrowup")) -
+      Number(this.keys.has("move-backward") || this.keys.has("s") || this.keys.has("arrowdown"));
     const sideways =
-      Number(this.keys.has("d") || this.keys.has("arrowright")) -
-      Number(this.keys.has("a") || this.keys.has("arrowleft"));
+      Number(this.keys.has("move-right") || this.keys.has("d") || this.keys.has("arrowright")) -
+      Number(this.keys.has("move-left") || this.keys.has("a") || this.keys.has("arrowleft"));
     const movement = new THREE.Vector3(
       Math.sin(cameraYaw) * forward + Math.cos(cameraYaw) * sideways,
       0,
@@ -73,15 +90,25 @@ export class Player {
       this.mesh.rotation.y = Math.atan2(movement.x, movement.z);
     }
 
+    if (this.onGround) {
+      this.coyoteTime = 0.12;
+    } else {
+      this.coyoteTime = Math.max(0, this.coyoteTime - delta);
+    }
+    this.jumpBuffer = Math.max(0, this.jumpBuffer - delta);
+
     const wasGrounded = this.onGround;
-    if (this.jumpRequested) {
-      if (wasGrounded) {
+    if (this.jumpRequested || this.jumpBuffer > 0) {
+      if (wasGrounded || this.coyoteTime > 0) {
         this.velocity.y = this.baseJump * (this.hasAbility("highJump", now) ? 1.65 : 1);
         this.onGround = false;
         this.doubleJumpUsed = false;
+        this.coyoteTime = 0;
+        this.jumpBuffer = 0;
       } else if (this.hasAbility("doubleJump", now) && !this.doubleJumpUsed) {
         this.velocity.y = this.baseJump * 0.88;
         this.doubleJumpUsed = true;
+        this.jumpBuffer = 0;
       }
     }
     this.jumpRequested = false;
