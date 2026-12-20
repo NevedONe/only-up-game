@@ -71,10 +71,24 @@ export function createWorld() {
 
   function addPlatform({ x, y, z, width, depth, color, name, kind = "static", section = 0 }) {
     const thickness = 0.65;
+    const accent = DIMENSIONS[section].accent;
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(width, thickness, depth),
       material(color)
     );
+    const underside = new THREE.Mesh(
+      new THREE.BoxGeometry(width + 0.16, 0.2, depth + 0.16),
+      material(accent, 0.52, accent)
+    );
+    underside.position.y = -0.13;
+    underside.castShadow = true;
+    mesh.add(underside);
+    const topInset = new THREE.Mesh(
+      new THREE.BoxGeometry(Math.max(0.5, width - 0.18), 0.025, Math.max(0.5, depth - 0.18)),
+      material(color, 0.92)
+    );
+    topInset.position.y = thickness / 2 + 0.008;
+    mesh.add(topInset);
     mesh.position.set(x, y - thickness / 2, z);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -463,6 +477,7 @@ export function createWorld() {
     const fogs = ["#173329", "#342c40", "#263f66", "#44201c", "#1c1c49"];
     scene.background.set(colors[index]);
     scene.fog.color.set(fogs[index]);
+    sun.color.set(DIMENSIONS[index].accent);
   }
 
   return {
