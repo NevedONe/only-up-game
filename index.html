@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14271f">
+  <title>Only Up – Der große Aufstieg</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <header id="hud" aria-live="polite">
+    <div class="hud-card"><span>Höhe</span><strong id="height">0 m</strong></div>
+    <div class="hud-card"><span>Münzen</span><strong id="coins">0</strong></div>
+    <div class="hud-card dimension-card"><span>Bereich</span><strong id="dimension">Dschungel</strong></div>
+    <div class="progress-wrap">
+      <span>Aufstieg</span>
+      <div class="progress-track"><div id="progress"></div></div>
+    </div>
+    <div class="hud-card ability-card"><span>Fähigkeit</span><strong id="ability">Keine</strong><small id="ability-time"></small></div>
+    <div class="hud-card"><span>Checkpoint</span><strong id="checkpoint">Start</strong></div>
+    <button id="pause-button" class="hud-button" type="button" aria-label="Spiel pausieren">Ⅱ</button>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="menu" class="overlay">
+    <section class="panel">
+      <p class="eyebrow">Ein 3D-Aufstiegsspiel</p>
+      <h1 id="menu-title">Der große Aufstieg</h1>
+      <p id="menu-description">Springe durch fünf Welten, sammle Münzen und erreiche den Himmel.</p>
+      <div class="control-grid">
+        <span><b>Bewegen</b> WASD / Pfeiltasten</span>
+        <span><b>Springen</b> Leertaste</span>
+        <span><b>Kamera</b> Maus bewegen</span>
+        <span><b>Shop</b> E nahe am Shop</span>
+        <span><b>Pause</b> Esc</span>
+      </div>
+      <div class="button-row">
+        <button id="start-button" type="button">Spiel starten</button>
+        <button id="controls-button" class="secondary" type="button">Steuerung</button>
+        <button id="settings-button" class="secondary" type="button">Einstellungen</button>
+      </div>
+      <div id="settings" class="settings hidden">
+        <label for="quality">Grafikqualität</label>
+        <select id="quality">
+          <option value="low">Niedrig</option>
+          <option value="medium">Mittel</option>
+          <option value="high">Hoch</option>
+        </select>
+        <label for="volume">Lautstärke</label>
+        <input id="volume" type="range" min="0" max="100" value="60">
+      </div>
+      <p class="save-note">Spielstand wird automatisch in diesem Browser gespeichert.</p>
+      <button id="reset-save" class="text-button" type="button">Lokalen Spielstand zurücksetzen</button>
+    </section>
+  </div>
+
+  <div id="shop" class="overlay hidden">
+    <section class="panel shop-panel">
+      <button id="close-shop" class="close-button" type="button" aria-label="Shop schließen">×</button>
+      <p class="eyebrow">Sicherer Rastplatz</p>
+      <h2>Reisenden-Shop</h2>
+      <p id="shop-balance">Deine Münzen: 0</p>
+      <div id="shop-items" class="shop-items"></div>
+      <p id="shop-message" class="shop-message" aria-live="polite"></p>
+      <button id="leave-shop" class="secondary" type="button">Weiterklettern</button>
+    </section>
+  </div>
+
+  <div id="help" class="overlay hidden">
+    <section class="panel">
+      <button id="close-help" class="close-button" type="button" aria-label="Hinweise schließen">×</button>
+      <h2>Steuerung & Tipps</h2>
+      <p>WASD oder Pfeiltasten bewegen dich relativ zur Kamera. Halte die Leertaste nicht gedrückt: Ein neuer Tastendruck löst jeweils einen Sprung aus.</p>
+      <p>Klicke beim Start ins Spiel, um die Maus für die Kamera zu sperren. Esc öffnet die Pause. Checkpoints behalten deine Münzen und bringen dich nach einem Sturz zurück.</p>
+      <button id="close-help-button" type="button">Verstanden</button>
+    </section>
+  </div>
+</body>
+</html>

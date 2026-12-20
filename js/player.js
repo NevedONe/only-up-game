@@ -1,0 +1,122 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+export class Player {
+  constructor(scene, startPosition = new THREE.Vector3(0, 0, 0)) {
+    this.scene = scene;
+    this.position = startPosition.clone();
+    this.velocity = new THREE.Vector3();
+    this.keys = new Set();
+    this.jumpRequested = false;
+    this.onGround = false;
+    this.radius = 0.34;
+    this.height = 1.75;
+    this.baseSpeed = 6.2;
+    this.baseJump = 9.5;
+    this.doubleJumpUsed = false;
+    this.abilities = {};
+    this.platformUnderfoot = null;
+
+    this.mesh = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.32, 0.8, 4, 8),
+      new THREE.MeshStandardMaterial({ color: "#e4a95c", roughness: 0.7 })
+    );
+    body.position.y = 0.68;
+    body.castShadow = true;
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 16, 12),
+      new THREE.MeshStandardMaterial({ color: "#f0c58f" })
+    );
+    head.position.y = 1.48;
+    head.castShadow = true;
+    this.mesh.add(body, head);
+    this.mesh.position.copy(this.position);
+    this.scene.add(this.mesh);
+
+    window.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+        event.preventDefault();
+      }
+      if (key === " " && !this.keys.has(key)) this.jumpRequested = true;
+      this.keys.add(key);
+    });
+    window.addEventListener("keyup", (event) => this.keys.delete(event.key.toLowerCase()));
+    window.addEventListener("blur", () => {
+      this.keys.clear();
+      this.jumpRequested = false;
+    });
+  }
+
+  hasAbility(name, now) {
+    return (this.abilities[name] ?? 0) > now;
+  }
+
+  update(delta, cameraYaw, platforms, now) {
+    const forward =
+      Number(this.keys.has("w") || this.keys.has("arrowup")) -
+      Number(this.keys.has("s") || this.keys.has("arrowdown"));
+    const sideways =
+      Number(this.keys.has("d") || this.keys.has("arrowright")) -
+      Number(this.keys.has("a") || this.keys.has("arrowleft"));
+    const movement = new THREE.Vector3(
+      Math.sin(cameraYaw) * forward + Math.cos(cameraYaw) * sideways,
+      0,
+      -Math.cos(cameraYaw) * forward + Math.sin(cameraYaw) * sideways
+    );
+
+    if (movement.lengthSq() > 0) {
+      const speed = this.baseSpeed * (this.hasAbility("sprint", now) ? 1.75 : 1);
+      movement.normalize().multiplyScalar(speed * delta);
+      this.position.x += movement.x;
+      this.position.z += movement.z;
+      this.mesh.rotation.y = Math.atan2(movement.x, movement.z);
+    }
+
+    const wasGrounded = this.onGround;
+    if (this.jumpRequested) {
+      if (wasGrounded) {
+        this.velocity.y = this.baseJump * (this.hasAbility("highJump", now) ? 1.65 : 1);
+        this.onGround = false;
+        this.doubleJumpUsed = false;
+      } else if (this.hasAbility("doubleJump", now) && !this.doubleJumpUsed) {
+        this.velocity.y = this.baseJump * 0.88;
+        this.doubleJumpUsed = true;
+      }
+    }
+    this.jumpRequested = false;
+
+    const previousFeet = this.position.y;
+    this.velocity.y -= 19 * delta;
+    this.position.y += this.velocity.y * delta;
+    this.onGround = false;
+    this.platformUnderfoot = null;
+
+    if (this.velocity.y <= 0) {
+      for (const platform of platforms) {
+        if (!platform.active || !platform.mesh.visible) continue;
+        const overlapsX = Math.abs(this.position.x - platform.x) < platform.width / 2 + this.radius;
+        const overlapsZ = Math.abs(this.position.z - platform.z) < platform.depth / 2 + this.radius;
+        const crossedTop = previousFeet >= platform.top - 0.1 && this.position.y <= platform.top;
+        if (overlapsX && overlapsZ && crossedTop) {
+          this.position.y = platform.top;
+          this.velocity.y = 0;
+          this.onGround = true;
+          this.platformUnderfoot = platform;
+          if (platform.kind === "falling") platform.triggered = true;
+          break;
+        }
+      }
+    }
+
+    this.mesh.position.copy(this.position);
+  }
+
+  setPosition(position) {
+    this.position.copy(position);
+    this.velocity.set(0, 0, 0);
+    this.onGround = false;
+    this.doubleJumpUsed = false;
+    this.mesh.position.copy(this.position);
+  }
+}
