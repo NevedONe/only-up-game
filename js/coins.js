@@ -8,9 +8,9 @@ export class Coins {
     this.items = [];
     const geometry = new THREE.TorusGeometry(0.35, 0.11, 8, 18);
     const material = new THREE.MeshStandardMaterial({
-      color: "#ffd85c",
-      emissive: "#8f5710",
-      emissiveIntensity: 0.45,
+      color: "#79dcff",
+      emissive: "#087fc2",
+      emissiveIntensity: 1.05,
       metalness: 0.65,
       roughness: 0.28
     });

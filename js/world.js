@@ -15,9 +15,9 @@ export function dimensionForHeight(height) {
 
 export function createWorld() {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(DIMENSIONS[0].sky);
-  scene.fog = new THREE.Fog(DIMENSIONS[0].fog, 38, 150);
-  scene.add(new THREE.HemisphereLight("#e8f4e4", "#30402c", 2.1));
+  scene.background = new THREE.Color("#090a24");
+  scene.fog = new THREE.Fog("#08091d", 36, 145);
+  scene.add(new THREE.HemisphereLight("#7db6ff", "#17132f", 1.8));
   const sun = new THREE.DirectionalLight("#fff1d1", 2.5);
   sun.position.set(-20, 45, 28);
   sun.castShadow = true;
@@ -29,6 +29,31 @@ export function createWorld() {
   const shops = [];
   const checkpoints = [];
   const materials = new Map();
+
+  // Dichtes, langsames Sternenfeld fuer eine kuhlere Dimension.
+  const starGeometry = new THREE.BufferGeometry();
+  const starPositions = [];
+  for (let i = 0; i < 420; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 18 + Math.random() * 48;
+    starPositions.push(
+      Math.cos(angle) * radius,
+      4 + Math.random() * 150,
+      Math.sin(angle) * radius
+    );
+  }
+  starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
+  const starField = new THREE.Points(
+    starGeometry,
+    new THREE.PointsMaterial({
+      color: "#91caff",
+      size: 0.16,
+      transparent: true,
+      opacity: 0.72,
+      sizeAttenuation: true
+    })
+  );
+  scene.add(starField);
 
   function material(color, roughness = 0.8, emissive = "#000000") {
     const key = `${color}:${roughness}:${emissive}`;
@@ -109,12 +134,26 @@ export function createWorld() {
 
       if (local === 13) {
         const portal = new THREE.Mesh(
-          new THREE.TorusGeometry(1.5, 0.14, 12, 36),
-          new THREE.MeshStandardMaterial({ color: theme.accent, emissive: theme.accent, emissiveIntensity: 0.7 })
+          new THREE.TorusGeometry(1.8, 0.11, 12, 48),
+          new THREE.MeshStandardMaterial({ color: "#70d7ff", emissive: "#1587ff", emissiveIntensity: 1.5 })
         );
-        portal.position.set(x, y + 1.8, z);
-        portal.rotation.y = Math.PI / 2;
+        portal.position.set(x, y + 1.9, z);
+        portal.rotation.y = angle + Math.PI / 2;
         scene.add(portal);
+
+        const innerGlow = new THREE.Mesh(
+          new THREE.CircleGeometry(1.55, 32),
+          new THREE.MeshBasicMaterial({
+            color: "#38aaff",
+            transparent: true,
+            opacity: 0.09,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        innerGlow.position.copy(portal.position);
+        innerGlow.rotation.copy(portal.rotation);
+        scene.add(innerGlow);
       }
     }
   }
@@ -183,6 +222,8 @@ export function createWorld() {
   scene.add(decoration);
 
   function update(delta, elapsed) {
+    starField.position.y = Math.sin(elapsed * 0.08) * 0.8;
+    starField.rotation.y = elapsed * 0.002;
     for (const platform of platforms) {
       if (platform.kind === "moving") {
         platform.mesh.position.x = platform.start.x + Math.sin(elapsed * 0.9 + platform.phase) * 1.5;
@@ -218,8 +259,10 @@ export function createWorld() {
 
   function setDimension(index) {
     const theme = DIMENSIONS[index];
-    scene.background.set(theme.sky);
-    scene.fog.color.set(theme.fog);
+    const colors = ["#0c1d27", "#19172d", "#101d42", "#1f0d1d", "#080c31"];
+    const fogs = ["#0c1d27", "#19172d", "#101d42", "#1f0d1d", "#080c31"];
+    scene.background.set(colors[index]);
+    scene.fog.color.set(fogs[index]);
   }
 
   return { scene, platforms, route, hazards, shops, checkpoints, goalHeight, update, setDimension };

@@ -37,7 +37,7 @@ button { cursor: pointer; }
   padding: 9px 13px;
   border: 1px solid #ffffff24;
   border-radius: 12px;
-  background: #10241dd9;
+  background: #080d24cf;
   box-shadow: 0 6px 24px #0002;
   backdrop-filter: blur(8px);
 }
@@ -85,8 +85,8 @@ button {
   padding: 11px 16px;
   border: 0;
   border-radius: 9px;
-  background: #a9e77b;
-  color: #193019;
+  background: #67cfff;
+  color: #091328;
   font-weight: 800;
 }
 button:hover { filter: brightness(1.08); }

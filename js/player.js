@@ -21,7 +21,7 @@ export class Player {
     this.mesh = new THREE.Group();
     const body = new THREE.Mesh(
       new THREE.CapsuleGeometry(0.32, 0.8, 4, 8),
-      new THREE.MeshStandardMaterial({ color: "#e4a95c", roughness: 0.7 })
+      new THREE.MeshStandardMaterial({ color: "#4b5d82", roughness: 0.42, metalness: 0.18 })
     );
     body.position.y = 0.68;
     body.castShadow = true;
