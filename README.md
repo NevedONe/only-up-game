@@ -17,7 +17,13 @@ Ein browserbasiertes 3D-Only-Up-Spiel mit Three.js. Es benötigt keine Installat
 
 ## Kampfspiel: BLUT & STAHL 3D
 
-Das Offline-3D-Fighting-Game liegt in `kampfspiel/index.html` und ist über GitHub Pages unter `/kampfspiel/` spielbar. Three.js wird wie im Hauptspiel über jsDelivr geladen; für das Spiel wird daher eine Internetverbindung benötigt. Solo-Modi gegen Monster (Goblin, Skelett, Drache) oder einen Computer-Gegner, drei 3D-Arenen, einfache WASD-Steuerung, Combo-Kämpfe und Ultimate-Cutscenes sind enthalten. Steuerung: WASD Bewegung, Leertaste Sprung, Shift Blocken, J/K leichte/schwere Angriffe, L Spezial und U Ultimate.
+Das Offline-3D-Fighting-Game liegt in `kampfspiel/index.html` und ist über GitHub Pages unter `/kampfspiel/` spielbar. Three.js und das riggte Charaktermodell werden über jsDelivr geladen; für das Spiel wird daher eine Internetverbindung benötigt. Enthalten sind eine Third-Person-Kamera, riggte Mensch- und Goblin-Varianten, drei Arenen, Waffenwechsel per `1`–`4` (Schwert, Axt, Speer, Fäuste), Combo-Kämpfe, Ultimate-Cutscenes sowie Heiltränke und Energiekristalle auf dem Boden (`E` zum Aufnehmen).
+
+Steuerung: WASD Bewegung, Leertaste Sprung, Shift Blocken, J/K leichte/schwere Angriffe, L Spezial, U Ultimate und Esc Pause.
+
+### Modell-Attribution
+
+Das Charaktermodell ist **Cesium Man**, © 2017 Cesium, lizenziert unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Quelle: [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan). Das Modell wird mit eigenen Materialien dargestellt; das ursprüngliche Textur-Logo wird nicht verwendet.
 
 ## Lokal spielen
 
