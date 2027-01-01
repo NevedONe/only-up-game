@@ -15,9 +15,9 @@ Ein browserbasiertes 3D-Only-Up-Spiel mit Three.js. Es benötigt keine Installat
 - `js/ui.js` – HUD, Menüs, Einstellungen und Shop-Oberfläche
 - `js/saveSystem.js` – lokaler Spielstand in `localStorage`
 
-## Kampfspiel: BLUT & STAHL
+## Kampfspiel: BLUT & STAHL 3D
 
-Das Offline-Fighting-Game liegt in `kampfspiel/index.html` (eine einzelne Datei ohne Abhängigkeiten) und kann direkt im Browser geöffnet oder über GitHub Pages unter `/kampfspiel/` gespielt werden. Solo-Modi gegen Monster (Goblin, Skelett, Drache) oder einen Computer-Gegner, drei Arenen (Dojo bei Nacht, Lava-Höhle, Blutmond-Schrein), Combo-Kampfsystem und Ultimate-Cutscenes.
+Das Offline-3D-Fighting-Game liegt in `kampfspiel/index.html` und ist über GitHub Pages unter `/kampfspiel/` spielbar. Three.js wird wie im Hauptspiel über jsDelivr geladen; für das Spiel wird daher eine Internetverbindung benötigt. Solo-Modi gegen Monster (Goblin, Skelett, Drache) oder einen Computer-Gegner, drei 3D-Arenen, einfache WASD-Steuerung, Combo-Kämpfe und Ultimate-Cutscenes sind enthalten. Steuerung: WASD Bewegung, Leertaste Sprung, Shift Blocken, J/K leichte/schwere Angriffe, L Spezial und U Ultimate.
 
 ## Lokal spielen
 
