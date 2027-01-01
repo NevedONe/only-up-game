@@ -17,9 +17,9 @@ Ein browserbasiertes 3D-Only-Up-Spiel mit Three.js. Es benötigt keine Installat
 
 ## Kampfspiel: BLUT & STAHL 3D
 
-Das Offline-3D-Fighting-Game liegt in `kampfspiel/index.html` und ist über GitHub Pages unter `/kampfspiel/` spielbar. Three.js und das riggte Charaktermodell werden über jsDelivr geladen; für das Spiel wird daher eine Internetverbindung benötigt. Enthalten sind ein begehbarer 3D-Spawn mit Portalen, Duel- und Goblin-Modi, Battle Royale mit fünf KI-Gegnern, vier Arenen, eine Third-Person-Kamera, riggte Mensch- und Goblin-Varianten mit Run-/Idle-Animationen, Waffenwechsel per `1`–`4` (Schwert, Axt, Speer, Fäuste), Combo-Kämpfe, Ultimate-Cutscenes sowie Heiltränke und Energiekristalle auf dem Boden. Items können automatisch oder mit `E` aufgenommen werden.
+Das Offline-3D-Fighting-Game liegt in `kampfspiel/index.html` und ist über GitHub Pages unter `/kampfspiel/` spielbar. Three.js und das riggte Charaktermodell werden über jsDelivr geladen; für das Spiel wird daher eine Internetverbindung benötigt. Enthalten sind ein vergrößerter, natürlicher 3D-Spawn mit Bäumen, Gräsern, Wegen und Portalen, Duel- und Goblin-Modi, Battle Royale mit fünf KI-Gegnern, vier vergrößerten Arenen, eine Maus-gesteuerte Third-Person-Kamera, riggte Mensch- und Goblin-Varianten mit Run-/Idle-Animationen, Waffenwechsel per `1`–`4` (Schwert, Axt, Speer, Fäuste), Combo-Kämpfe, Ultimate-Cutscenes sowie Heiltränke und Energiekristalle auf dem Boden. Items können automatisch oder mit `E` aufgenommen werden.
 
-Steuerung: WASD Bewegung, Leertaste Sprung, Shift Blocken, J/K leichte/schwere Angriffe, L Spezial, U Ultimate, `E` für Portale und Items und Esc Pause. Im Spawn betritt man mit `E` das nahe Portal.
+Steuerung: WASD Bewegung relativ zur Kamera, Leertaste Sprung, Shift Blocken, J/K leichte/schwere Angriffe, L Spezial, U Ultimate, `E` für Portale und Items und Esc Pause. Mit einem Klick auf die Spielfläche wird die Maussteuerung für die Third-Person-Kamera aktiviert. Im Spawn betritt man mit `E` das nahe Portal.
 
 ### Modellquellen
 
